@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -1714,7 +1714,7 @@ get_marketplace_data_error_marketplace_disabled_test(Config) ->
         rest_spec = #rest_spec{
             method = get,
             path = [<<"/spaces/marketplace/">>, SubjectSpace],
-            expected_code = ?HTTP_400_BAD_REQUEST,
+            expected_code = ?HTTP_409_CONFLICT,
             expected_body = #{<<"error">> => errors:to_json(?ERR_SPACE_MARKETPLACE_DISABLED)}
         },
         logic_spec = #logic_spec{
@@ -1980,7 +1980,7 @@ list_marketplace_error_marketplace_disabled_test(Config) ->
         rest_spec = #rest_spec{
             method = post,
             path = <<"/spaces/marketplace/list">>,
-            expected_code = ?HTTP_400_BAD_REQUEST,
+            expected_code = ?HTTP_409_CONFLICT,
             expected_body = #{<<"error">> => errors:to_json(?ERR_SPACE_MARKETPLACE_DISABLED)}
         },
         logic_spec = LogicSpec = #logic_spec{
