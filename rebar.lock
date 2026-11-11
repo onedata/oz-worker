@@ -39,7 +39,7 @@
   2},
  {<<"ctool">>,
   {git,"ssh://git@git.onedata.org:7999/vfs/ctool.git",
-       {ref,"74552f2b46542ddff8a58ba9ebadd931f745743d"}},
+       {ref,"cc4313554e53a4b922de1e42fddf38c96c4d6536"}},
   0},
  {<<"dns">>,
   {git,"git://github.com/aetrion/dns_erlang.git",
