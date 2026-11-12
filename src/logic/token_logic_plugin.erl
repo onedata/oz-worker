@@ -562,7 +562,7 @@ optional_invite_token_parameter_specs(#{<<"type">> := TokenTypeJSON} = Data) whe
         {true, SanitizedType} ->
             optional_invite_token_parameter_specs(Data#{<<"type">> := SanitizedType});
         false ->
-            throw(?ERR_BAD_VALUE_TOKEN_TYPE(?err_ctx(), <<"type">>))
+            throw(?ERR_BAD_VALUE_TOKEN_KIND(?err_ctx(), <<"type">>))
     end;
 optional_invite_token_parameter_specs(#{<<"type">> := ?INVITE_TOKEN(InviteType, _)}) ->
     token_metadata:optional_invite_token_parameter_specs(InviteType);
