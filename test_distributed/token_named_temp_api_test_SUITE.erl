@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2019-2023 ACK CYFRONET AGH
+%%% @copyright (C) 2019-2023 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -291,9 +291,9 @@ end_per_testcase(_, _Config) ->
 ]).
 
 -define(BAD_TYPE_VALUES, [
-    {<<"type">>, <<>>, ?ERR_BAD_VALUE_TOKEN_TYPE(<<"type">>)},
-    {<<"type">>, 123123, ?ERR_BAD_VALUE_TOKEN_TYPE(<<"type">>)},
-    {<<"type">>, <<"dsfdsfasdf">>, ?ERR_BAD_VALUE_TOKEN_TYPE(<<"type">>)},
+    {<<"type">>, <<>>, ?ERR_BAD_VALUE_TOKEN_KIND(<<"type">>)},
+    {<<"type">>, 123123, ?ERR_BAD_VALUE_TOKEN_KIND(<<"type">>)},
+    {<<"type">>, <<"dsfdsfasdf">>, ?ERR_BAD_VALUE_TOKEN_KIND(<<"type">>)},
     {<<"type">>, token_type:to_json(?INVITE_TOKEN(?USER_JOIN_GROUP, <<"123">>)), ?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123">>)},
     {<<"type">>, token_type:to_json(?INVITE_TOKEN(?GROUP_JOIN_GROUP, <<"123">>)), ?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123">>)},
     {<<"type">>, token_type:to_json(?INVITE_TOKEN(?USER_JOIN_SPACE, <<"123">>)), ?ERR_INVITE_TOKEN_TARGET_ID_INVALID(<<"123">>)},

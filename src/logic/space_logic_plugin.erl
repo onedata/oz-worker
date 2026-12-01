@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2016 ACK CYFRONET AGH
+%%% @copyright (C) 2016 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -340,7 +340,7 @@ create(#el_req{gri = #gri{id = SpaceId, aspect = {owner, UserId}}}) ->
         case space_logic:has_eff_user(PreviousSpace, UserId) of
             false ->
                 % only effective members can be assigned as owners
-                ?ERR_RELATION_DOES_NOT_EXIST(?err_ctx(), od_space, SpaceId, od_user, UserId);
+                ?ERR_RELATION_DOES_NOT_EXIST(?err_ctx(), od_user, UserId, od_space, SpaceId);
             true ->
                 % add the user as direct member if he wasn't one
                 UserWasDirectMember = space_logic:has_direct_user(PreviousSpace, UserId),
@@ -356,7 +356,7 @@ create(#el_req{gri = #gri{id = SpaceId, aspect = {owner, UserId}}}) ->
                             % as the adding of direct member and this update are not in one transaction,
                             % it is possible that the direct membership has been removed in the
                             % meantime - in such case deny the operation
-                            ?ERR_RELATION_DOES_NOT_EXIST(?err_ctx(), od_space, SpaceId, od_user, UserId);
+                            ?ERR_RELATION_DOES_NOT_EXIST(?err_ctx(), od_user, UserId, od_space, SpaceId);
                         true ->
                             case lists:member(UserId, Owners) of
                                 true when not UserWasDirectMember ->
