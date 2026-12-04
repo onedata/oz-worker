@@ -1052,7 +1052,6 @@ verify_invite_token_base(AllClients, Token, PeerIp, Consumer, ExpType, ShouldSuc
         }
     },
     token_caveats = [] :: [caveats:caveat()],
-    consumer_token = undefined,
     exp_general_result = success :: success | errors:error(),
     exp_allowed_spaces = [] :: [binary()],
     exp_allowed_providers = [] :: [binary()],
@@ -1315,7 +1314,6 @@ infer_access_token_scope(_Config) ->
             #cv_consumer{whitelist = [?SUB(user, ConsumerUser)]},
             #cv_ip{whitelist = [{{123, 4, 5, 6}, 24}, {get_testmaster_ip(), 32}]}
         ],
-        consumer_token = ozt_tokens:ensure_serialized(create_user_temporary_token(ConsumerUser, ?IDENTITY_TOKEN)),
         exp_allowed_spaces = [Gamma],
         exp_allowed_providers = [Krakow],
         exp_allowed_storages = [
@@ -1327,6 +1325,7 @@ infer_access_token_scope(_Config) ->
         ?assert(run_infer_access_token_scope_test(CommonSpec#infer_access_token_scope_test_spec{
             token_caveats = ?SHUFFLED([UnverifiableCaveat] ++ ?RAND_SUBLIST([
                 #cv_service{whitelist = [?SERVICE(?OP_WORKER, Krakow)]},
+                #cv_consumer{whitelist = [?SUB(user, <<"123456789">>)]},
                 #cv_data_path{whitelist = [?RAND_CANONICAL_PATH(Alpha)]},
                 #cv_data_objectid{whitelist = [?RAND_OBJECTID(Kappa)]},
                 #cv_data_readonly{},
@@ -1341,8 +1340,7 @@ infer_access_token_scope(_Config) ->
         #cv_asn{whitelist = [997]},
         #cv_country{type = whitelist, list = [<<"XX">>]},
         #cv_region{type = whitelist, list = [<<"Antarctica">>]},
-        #cv_scope{scope = identity_token},
-        #cv_consumer{whitelist = [?SUB(user, <<"123456789">>)]}
+        #cv_scope{scope = identity_token}
     ]),
 
     % passing a provider token should result in null data access scope
@@ -1384,7 +1382,6 @@ run_infer_access_token_scope_test(#infer_access_token_scope_test_spec{
     storages_by_provider = StoragesByProvider,
     space_supports = SpaceSupports,
     token_caveats = TokenCaveats,
-    consumer_token = ConsumerToken,
     exp_general_result = ExpGeneralResult,
     exp_allowed_spaces = ExpAllowedSpaces,
     exp_allowed_providers = ExpAllowedProviders,
@@ -1478,26 +1475,14 @@ run_infer_access_token_scope_test(#infer_access_token_scope_test_spec{
             end
         },
         data_spec = #data_spec{
-            required = lists:flatten([
-                <<"token">>,
-                case ConsumerToken of
-                    undefined -> [];
-                    _ -> [<<"consumerToken">>]
-                end
-            ]),
+            required = [                <<"token">>            ],
             correct_values = #{
-                <<"token">> => [ozt_tokens:ensure_serialized(Token)],
-                <<"consumerToken">> => case ConsumerToken of
-                    undefined -> [];
-                    _ -> [ConsumerToken]
-                end
+                <<"token">> => [ozt_tokens:ensure_serialized(Token)]
             },
             bad_values = [
                 {<<"token">>, <<"1234">>, ?ERR_BAD_VALUE_TOKEN(<<"token">>, ?ERR_BAD_TOKEN)},
                 {<<"token">>, 1234, ?ERR_BAD_VALUE_TOKEN(<<"token">>, ?ERR_BAD_TOKEN)},
-                {<<"token">>, #{<<"a">> => <<"b">>}, ?ERR_BAD_VALUE_TOKEN(<<"token">>, ?ERR_BAD_TOKEN)},
-                {<<"consumerToken">>, #{<<"a">> => <<"b">>}, ?ERR_BAD_VALUE_TOKEN(<<"consumerToken">>, ?ERR_BAD_TOKEN)},
-                {<<"consumerToken">>, <<"graphSync">>, ?ERR_BAD_VALUE_TOKEN(<<"consumerToken">>, ?ERR_BAD_TOKEN)}
+                {<<"token">>, #{<<"a">> => <<"b">>}, ?ERR_BAD_VALUE_TOKEN(<<"token">>, ?ERR_BAD_TOKEN)}
             ]
         }
     }).
