@@ -148,18 +148,12 @@ create(#el_req{gri = #gri{id = undefined, aspect = confine}, data = Data}) ->
 
 create(ElReq = #el_req{gri = #gri{id = undefined, aspect = infer_access_token_scope}, data = Data}) ->
     Token = maps:get(<<"token">>, Data),
-    AuthCtxWithoutConsumer = #auth_ctx{
+    Auth = ?check(token_auth:verify_access_token(Token, #auth_ctx{
         ip = ElReq#el_req.auth#auth.peer_ip,
-        ignored_caveats = [cv_service, cv_interface],
+        ignored_caveats = [cv_service, cv_interface, cv_consumer],
         data_access_caveats_policy = allow_data_access_caveats,
         session_id = any
-    },
-    Consumer = case maps:find(<<"consumerToken">>, Data) of
-        error -> Token#token.subject;
-        {ok, null} -> undefined;
-        {ok, ConsumerToken} -> ?check(token_auth:verify_consumer_token(ConsumerToken, AuthCtxWithoutConsumer))
-    end,
-    Auth = ?check(token_auth:verify_access_token(Token, AuthCtxWithoutConsumer#auth_ctx{consumer = Consumer})),
+    })),
     {ok, value, infer_access_token_scope(Auth, Token)};
 
 create(#el_req{auth = Auth, gri = #gri{id = undefined, aspect = verify_access_token}, data = Data}) ->
@@ -465,9 +459,6 @@ validate(#el_req{operation = create, gri = #gri{aspect = confine}}) ->
 validate(#el_req{operation = create, gri = #gri{aspect = infer_access_token_scope}}) -> #{
     required => #{
         <<"token">> => {token, any}
-    },
-    optional => #{
-        <<"consumerToken">> => {token, any}
     }
 };
 validate(#el_req{operation = create, gri = #gri{aspect = verify_access_token}}) ->
