@@ -1475,7 +1475,7 @@ run_infer_access_token_scope_test(#infer_access_token_scope_test_spec{
             end
         },
         data_spec = #data_spec{
-            required = [                <<"token">>            ],
+            required = [<<"token">>],
             correct_values = #{
                 <<"token">> => [ozt_tokens:ensure_serialized(Token)]
             },
