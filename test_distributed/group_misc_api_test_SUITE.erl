@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -543,7 +543,7 @@ update_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutcome, Gr
             path = [<<"/groups/">>, groupId],
             expected_code = case ExpOutcome of
                 allowed -> ?HTTP_204_NO_CONTENT;
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN
+                blocked_by_protection -> ?HTTP_409_CONFLICT
             end
         },
         logic_spec = #logic_spec{
@@ -633,7 +633,7 @@ delete_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutcome, Gr
             path = [<<"/groups/">>, groupId],
             expected_code = case ExpOutcome of
                 allowed -> ?HTTP_204_NO_CONTENT;
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN
+                blocked_by_protection -> ?HTTP_409_CONFLICT
             end
         },
         logic_spec = #logic_spec{

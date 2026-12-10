@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -357,7 +357,7 @@ add_child_test_base(
             method = put,
             path = [<<"/groups/">>, ParentId, <<"/children/">>, ChildId],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_201_CREATED
             end,
             expected_headers = case ExpOutcome of
@@ -469,7 +469,7 @@ add_child_with_privileges_test_base(
             method = put,
             path = [<<"/groups/">>, ParentId, <<"/children/">>, ChildId],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_201_CREATED
             end,
             expected_headers = case ExpOutcome of
@@ -573,7 +573,7 @@ remove_child_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutco
             method = delete,
             path = [<<"/groups/">>, ParentId, <<"/children/">>, childId],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_204_NO_CONTENT
             end
         },
@@ -726,7 +726,7 @@ update_child_privileges_test_base(
                 <<"/groups/">>, ParentId, <<"/children/">>, ChildId, <<"/privileges">>
             ],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_204_NO_CONTENT
             end
         },
