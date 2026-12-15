@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2023 ACK CYFRONET AGH
+%%% @copyright (C) 2023-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -282,10 +282,7 @@ submit_reminder_error_too_soon_test(_Config) ->
     ozt_spaces:submit_membership_request(SpaceId, RequesterId),
     ozt_mocks:simulate_seconds_passing(?MIN_BACKOFF_BETWEEN_REMINDERS_SECONDS - 1),
     ReminderAllowedDate = time:seconds_to_iso8601(?FROZEN_TIME() + 1),
-    ExpError = ?ERR_FORBIDDEN_WITH_HINT(<<
-        "A membership request to this space has been submitted recently. "
-        "A reminder can be generated not sooner than at ", ReminderAllowedDate/binary
-    >>),
+    ExpError = ?ERR_SPACE_MEMBERSHIP_REMINDER_TOO_SOON(SpaceId, ReminderAllowedDate),
     ?assertEqual(ExpError, ozt_spaces:try_submit_membership_request(SpaceId, RequesterId)).
 
 
@@ -346,11 +343,8 @@ submit_another_error_recently_rejected_test(_Config) ->
     ozt_spaces:resolve_membership_request(SpaceId, RequestId, {reject, ?RAND_REASON()}),
 
     ozt_mocks:simulate_seconds_passing(?MIN_BACKOFF_AFTER_REJECTION_SECONDS - 1),
-    ReminderAllowedDate = time:seconds_to_iso8601(?FROZEN_TIME() + 1),
-    ExpError = ?ERR_FORBIDDEN_WITH_HINT(<<
-        "A membership request to this space has been recently rejected. "
-        "Another request can be made not sooner than at ", ReminderAllowedDate/binary
-    >>),
+    NextRequestAllowedDate = time:seconds_to_iso8601(?FROZEN_TIME() + 1),
+    ExpError = ?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(SpaceId, NextRequestAllowedDate),
     ?assertEqual(ExpError, ozt_spaces:try_submit_membership_request(SpaceId, RequesterId)).
 
 
@@ -629,7 +623,7 @@ prune_rejected_history_test(_Config) ->
     % however, ExpectedPrematurelyPrunedSpaces should still be in the history and hence
     % it should not be possible to request membership in them
     lists:foreach(fun(SpaceId) ->
-        ?assertMatch(?ERR_FORBIDDEN_WITH_HINT(_), ozt_spaces:try_submit_membership_request(SpaceId, RequesterId))
+        ?assertMatch(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(_, _), ozt_spaces:try_submit_membership_request(SpaceId, RequesterId))
     end, ?RAND_SUBLIST(ExpectedPrematurelyPrunedSpaces, 5)),
     % with every new rejection, the history should become overflown, and the oldest of
     % ExpectedPrematurelyPrunedSpaces should be pruned, despite that the backoff has not
@@ -645,7 +639,7 @@ prune_rejected_history_test(_Config) ->
                 ok;
             _ ->
                 NotYetPrunedSpaceId = lists:nth(Ordinal + 1, ExpectedPrematurelyPrunedSpaces),
-                ?assertMatch(?ERR_FORBIDDEN_WITH_HINT(_), ozt_spaces:try_submit_membership_request(NotYetPrunedSpaceId, RequesterId))
+                ?assertMatch(?ERR_SPACE_MEMBERSHIP_REQUEST_RECENTLY_REJECTED(_, _), ozt_spaces:try_submit_membership_request(NotYetPrunedSpaceId, RequesterId))
         end
     end, lists:seq(1, 50)).
 

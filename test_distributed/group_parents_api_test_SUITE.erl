@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -277,7 +277,7 @@ join_parent_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutcom
             method = post,
             path = [<<"/groups/">>, ChildId, <<"/parents/join">>],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_201_CREATED
             end,
             expected_headers = case ExpOutcome of
@@ -350,7 +350,7 @@ join_parent_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutcom
             method = post,
             path = [<<"/groups/">>, ChildId, <<"/parents/join">>],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_409_CONFLICT
             end
         },
@@ -383,7 +383,7 @@ join_parent_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutcom
     ApiTestSpec2 = ApiTestSpec1#api_test_spec{
         rest_spec = RestSpec#rest_spec{
             expected_code = case ozt_groups:is_protected(ChildId) of
-                true -> ?HTTP_403_FORBIDDEN;
+                true -> ?HTTP_409_CONFLICT;
                 false -> ?HTTP_400_BAD_REQUEST
             end
         },
@@ -464,7 +464,7 @@ leave_parent_test_base(Config, UserWithPrivilege, UserWithoutPrivilege, ExpOutco
             method = delete,
             path = [<<"/groups/">>, ChildId, <<"/parents/">>, parentId],
             expected_code = case ExpOutcome of
-                blocked_by_protection -> ?HTTP_403_FORBIDDEN;
+                blocked_by_protection -> ?HTTP_409_CONFLICT;
                 allowed -> ?HTTP_204_NO_CONTENT
             end
         },

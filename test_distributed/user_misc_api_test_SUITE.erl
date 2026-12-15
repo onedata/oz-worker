@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -522,11 +522,11 @@ update_basic_auth_config_test(Config) ->
         % {WasBasicAuthEnabled, OldPassword, Data, ExpHttpCode, ExpResult}
         {
             false, undefined, #{<<"newPassword">> => ?UNIQUE_STRING},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
         {
             false, ?UNIQUE_STRING, #{<<"newPassword">> => ?UNIQUE_STRING},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
         {
             true, undefined, #{<<"newPassword">> => ?UNIQUE_STRING},
@@ -539,19 +539,19 @@ update_basic_auth_config_test(Config) ->
 
         {
             false, undefined, #{<<"newPassword">> => ?UNIQUE_STRING, <<"basicAuthEnabled">> => false},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
         {
             false, ?UNIQUE_STRING, #{<<"newPassword">> => ?UNIQUE_STRING, <<"basicAuthEnabled">> => false},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
         {
             true, undefined, #{<<"newPassword">> => ?UNIQUE_STRING, <<"basicAuthEnabled">> => false},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
         {
             true, ?UNIQUE_STRING, #{<<"newPassword">> => ?UNIQUE_STRING, <<"basicAuthEnabled">> => false},
-            ?HTTP_400_BAD_REQUEST, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
+            ?HTTP_409_CONFLICT, ?ERROR_REASON(?ERR_BASIC_AUTH_DISABLED)
         },
 
         {
@@ -1425,7 +1425,7 @@ get_space_membership_requests_error_marketplace_disabled_test(Config) ->
         rest_spec = #rest_spec{
             method = get,
             path = [<<"/user/space_membership_requests">>],
-            expected_code = ?HTTP_400_BAD_REQUEST,
+            expected_code = ?HTTP_409_CONFLICT,
             expected_body = #{<<"error">> => errors:to_json(?ERR_SPACE_MARKETPLACE_DISABLED)}
         },
         gs_spec = #gs_spec{

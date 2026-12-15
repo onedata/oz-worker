@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2020 ACK CYFRONET AGH
+%%% @copyright (C) 2020 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -179,7 +179,7 @@ non_space_member_cannot_be_granted_ownership(_Config) ->
     Space = ozt_users:create_space_for(OriginalOwner),
     AnotherUser = ozt_users:create(),
     ?assertEqual(
-        ?ERR_RELATION_DOES_NOT_EXIST(od_space, Space, od_user, AnotherUser),
+        ?ERR_RELATION_DOES_NOT_EXIST(od_user, AnotherUser, od_space, Space),
         ozt:rpc(space_logic, add_owner, [?ROOT, Space, AnotherUser])
     ).
 
@@ -662,7 +662,7 @@ adding_owner_while_removing_corresponding_member_is_safe_from_race_conditions(_C
     lists:foreach(fun({User, Result}) ->
         case Result of
             ok -> ok;
-            ?ERR_RELATION_DOES_NOT_EXIST(od_space, Space, od_user, User) -> ok;
+            ?ERR_RELATION_DOES_NOT_EXIST(od_user, User, od_space, Space) -> ok;
             Other -> ?assertMatch(unexpected_result, Other)
         end
     end, Results),
@@ -762,7 +762,7 @@ adding_an_indirect_user_as_owner_while_removing_him_indirectly_from_space_is_saf
             ok ->
                 % scenario 1)
                 {true, User};
-            ?ERR_RELATION_DOES_NOT_EXIST(od_space, Space, od_user, User) ->
+            ?ERR_RELATION_DOES_NOT_EXIST(od_user, User, od_space, Space) ->
                 % scenario 2)
                 false
         end
@@ -821,7 +821,7 @@ adding_an_indirect_user_as_owner_while_removing_him_directly_from_space_is_safe_
             {ok, ok} ->
                 % scenario 1)
                 false;
-            {?ERR_RELATION_DOES_NOT_EXIST(od_space, Space, od_user, User), ok} ->
+            {?ERR_RELATION_DOES_NOT_EXIST(od_user, User, od_space, Space), ok} ->
                 % scenario 2)
                 false;
             {ok, ?ERROR_NOT_FOUND} ->

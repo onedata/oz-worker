@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2021 ACK CYFRONET AGH
+%%% @copyright (C) 2021-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -1193,7 +1193,7 @@ unlink_from_inventory_test_base(Config, FromWhichInventory, UsageInWorkflowSchem
             path = [<<"/atm_lambdas/">>, atm_lambda_id, <<"/atm_inventories/">>, TargetAtmInventoryId],
             expected_code = case UsageInWorkflowSchemas of
                 not_used -> ?HTTP_204_NO_CONTENT;
-                used -> ?HTTP_403_FORBIDDEN
+                used -> ?HTTP_409_CONFLICT
             end
         },
         logic_spec = LogicSpec = #logic_spec{

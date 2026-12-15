@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Lukasz Opiola
-%%% @copyright (C) 2021 ACK CYFRONET AGH
+%%% @copyright (C) 2021 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -439,7 +439,7 @@ sanitize_type(invite_token, Key, Token) ->
 sanitize_type(token_type, Key, TokenType) ->
     case token_type:sanitize(TokenType) of
         {true, Sanitized} -> Sanitized;
-        false -> throw(?ERR_BAD_VALUE_TOKEN_TYPE(?err_ctx(), Key))
+        false -> throw(?ERR_BAD_VALUE_TOKEN_KIND(?err_ctx(), Key))
     end;
 sanitize_type(invite_type, Key, InviteType) ->
     case token_type:sanitize_invite_type(InviteType) of
@@ -626,7 +626,7 @@ sanitize_value(token_type, VerifyFun, Key, Val) when is_function(VerifyFun, 1) -
         true ->
             Val;
         false ->
-            throw(?ERR_BAD_VALUE_TOKEN_TYPE(?err_ctx(), Key))
+            throw(?ERR_BAD_VALUE_TOKEN_KIND(?err_ctx(), Key))
     end;
 
 sanitize_value(_, AllowedVals, Key, Vals) when is_list(AllowedVals) andalso is_list(Vals) ->

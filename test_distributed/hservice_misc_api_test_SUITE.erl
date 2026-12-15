@@ -1,6 +1,6 @@
 %%%-------------------------------------------------------------------
 %%% @author Bartosz Walkowicz
-%%% @copyright (C) 2017 ACK CYFRONET AGH
+%%% @copyright (C) 2017-2026 Onedata (onedata.org)
 %%% This software is released under the MIT license
 %%% cited in 'LICENSE.txt'.
 %%% @end
@@ -554,7 +554,7 @@ delete_test(Config, HasAnyHandles) ->
             path = [<<"/handle_services/">>, hserviceId],
             expected_code = case HasAnyHandles of
                 false -> ?HTTP_204_NO_CONTENT;
-                true -> ?HTTP_400_BAD_REQUEST
+                true -> ?HTTP_409_CONFLICT
             end
         },
         logic_spec = #logic_spec{
